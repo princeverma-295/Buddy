@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Birthday</title>
+<!-- Confetti Library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body{
+  background: linear-gradient(135deg, #1f0b2e, #5b0f2f, #ff4f87);
+  min-height:100vh;
+  color:white;
+  overflow-x:hidden;
+  position:relative;
+  transition: background 1.5s ease;
+}
+
+.body-dance {
+  background: linear-gradient(135deg, #4a104a, #e91e63, #ff9a9e);
+}
+.body-final {
+  background: linear-gradient(135deg, #200122, #6f0000, #be0f2f);
+}
+
+.container{
+  width:100%;
+  max-width:900px;
+  margin:auto;
+  padding:20px 16px 40px;
+  position:relative;
+  z-index:2;
+}
+
+.screen{
+  display:none;
+  min-height:100vh;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  animation:fadeIn .8s ease;
+}
+
+.screen.active{
+  display:flex;
+}
+
+.card{
+  width:100%;
+  max-width:760px;
+  background:rgba(255,255,255,0.13);
+  border-radius:28px;
+  padding:28px 18px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.30);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.final-card {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 79, 135, 0.4);
+  box-shadow: 0 0 40px rgba(255, 79, 135, 0.2);
+}
+
+.heart-final-card {
+  background: rgba(255, 79, 135, 0.15);
+  border: 2px solid rgba(255, 79, 135, 0.6);
+  box-shadow: 0 0 60px rgba(255, 79, 135, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.heart-final-card::before {
+  content: '💖';
+  position: absolute;
+  top: -50%;
+  left: 50%;
+  transform: translateX(-50%) scale(2);
+  font-size: 120px;
+  opacity: 0.3;
+  z-index: 0;
+  animation: heartbeat 2s ease-in-out infinite;
+}
+
+.heart-content {
+  position: relative;
+  z-index: 2;
+}
+
+.dance-intro-card {
+  background: rgba(255, 193, 7, 0.2);
+  border: 2px solid rgba(255, 193, 7, 0.5);
+  box-shadow: 0 0 30px rgba(255, 193, 7, 0.3);
+}
+
+.dance-intro-text {
+  font-size: 1.8rem;
+  color: #ffd700;
+  font-weight: bold;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+  margin-bottom: 15px;
+  animation: bounce 1s ease-in-out infinite;
+}
+
+.dance-subtitle {
+  font-size: 1.2rem;
+  color: #ffeb3b;
+  margin-bottom: 20px;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-10px); }
+  60% { transform: translateY(-5px); }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.1); }
+}
+
+.top-tag{
+  letter-spacing:3px;
+  font-size:.82rem;
+  color:#ffe4ef;
+  margin-bottom:10px;
+  text-transform:uppercase;
+}
+
+h1{ font-size:2rem; margin-bottom:12px; }
+h2{ font-size:1.55rem; margin-bottom:14px; color:#ffe08d; }
+p{ font-size:1rem; line-height:1.9; margin-bottom:10px; }
+.soft-line{ font-size:1.05rem; color:#fff1c7; line-height:1.9; margin:8px 0; }
+
+.final-heart-text {
+  font-size: 2.2rem;
+  color: #ff4d6d;
+  font-weight: bold;
+  text-shadow: 0 0 20px rgba(255, 77, 109, 0.8);
+  margin-bottom: 10px;
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+.forever-text {
+  font-size: 1.4rem;
+  color: #ffd166;
+  font-weight: bold;
+  text-shadow: 0 0 15px rgba(255, 209, 102, 0.8);
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 20px rgba(255, 77, 109, 0.8); }
+  to { text-shadow: 0 0 30px rgba(255, 77, 109, 1); }
+}
+
+.btn{
+  margin-top:18px;
+  padding:12px 24px;
+  border:none;
+  border-radius:30px;
+  background:white;
+  color:#e91e63;
+  font-size:1rem;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,0.20);
+  transition: 0.3s;
+}
+.btn:hover{ transform:scale(1.05); background: #fff1f6; }
+
+.photo-single{ 
+  width:100%; 
+  max-width:350px; 
+  border-radius:18px; 
+  object-fit:cover; 
+  box-shadow:0 6px 18px rgba(0,0,0,0.25); 
+  margin:18px auto; 
+  display:block;
+}
+
+.video-box{ margin-top:18px; }
+video{ width:100%; max-width:420px; max-height:70vh; border-radius:20px; background:#000; box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+
+.heart, .rose, .spark{ position:fixed; bottom:-80px; z-index:1; opacity:.82; animation:floatUp linear infinite; pointer-events:none; }
+.heart{ color:#ff4d6d; font-size:22px; }
+.rose{ font-size:24px; }
+.spark{ color:#ffd166; font-size:18px; }
+
+@keyframes floatUp{
+  0%{ transform:translateY(0); opacity:0; }
+  10%{ opacity:1; }
+  100%{ transform:translateY(-120vh); opacity:0; }
+}
+
+@keyframes fadeIn{
+  from{ opacity:0; transform:translateY(15px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+
+@media (max-width:600px){
+  h1{ font-size:1.7rem; }
+  h2{ font-size:1.28rem; }
+  .photo-single{ max-width:280px; }
+  .card{ padding:24px 16px; }
+  .final-heart-text { font-size: 1.8rem; }
+  .forever-text { font-size: 1.2rem; }
+  .dance-intro-text { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" loop autoplay muted>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+
+<!-- SCREEN 1: Intro -->
+<section class="screen active" id="screen1">
+  <div class="card">
+    <div class="top-tag">A little surprise 🎁</div>
+    <h1>Happy Birthday 💖</h1>
+    <p class="soft-line">Kabhi kabhi pyar kehne ke liye words kaam pad jaate hain... ✨<br>
+    Isliye maine socha dikhata hoon. 🎁</p>
+    <p class="soft-line">Yeh koi fancy story ya formality nahi hai... bas mere dil se tumhare liye ek koshish hai. ❤️<br>
+    Maine ye sab tab kiya jab maine mehsoos kiya ki tumhari khushi ke liye main kuch bhi kar sakta hoon, kyunki tum mere liye bahut khaas ho. 🌟</p>
+    <button class="btn" onclick="nextScreen(2, true)">Open 🎁</button>
+  </div>
+</section>
+
+<!-- SCREEN 2: First Smile -->
+<section class="screen" id="screen2">
+  <div class="card">
+    <div class="top-tag">First smile 🌸</div>
+    <h2>Officially... aaj ka din extra beautiful hai 😌</h2>
+    <p class="soft-line">Kyunki aaj ek bohot pyari si soul ka birthday hai. 💫</p>
+    <p class="soft-line">Aur itne special din par simple text bhejna thoda unfair lag raha tha. 🙈</p>
+    <button class="btn" onclick="nextScreen(3)">Let's Start 📸</button>
+  </div>
+</section>
+
+<!-- SCREEN 3: Photo A -->
+<section class="screen" id="screen3">
+  <div class="card">
+    <div class="top-tag">Memory 1 📸</div>
+    <h2>That Smile... It’s Magic ✨</h2>
+    <p class="soft-line">Jab bhi tum hasti ho, lagta hai jaise saari duniya thodi si behtar ho gayi. 😊 Tumhari smile me ek aisi warmth hai jo dil ko sukoon deti hai.</p>
+    <img src="photos/A.jpeg" class="photo-single" alt="Photo A">
+    <button class="btn" onclick="nextScreen(4)">Next Surprise 🎁</button>
+  </div>
+</section>
+
+<!-- SCREEN 4: Photo B -->
+<section class="screen" id="screen4">
+  <div class="card">
+    <div class="top-tag">Memory 2 📸</div>
+    <h2>Not Just Pretty, But Pure ❤️</h2>
+    <p class="soft-line">Tum sirf dikne me khoobsurat nahi ho, tumhara dil bhi utna hi saaf aur pyara hai. Tumhari kindness aur tumhara nature sabse alag hai. 🌹</p>
+    <img src="photos/B.jpeg" class="photo-single" alt="Photo B">
+    <button class="btn" onclick="nextScreen(5)">Next Surprise 🎁</button>
+  </div>
+</section>
+
+<!-- SCREEN 5: Photo C -->
+<section class="screen" id="screen5">
+  <div class="card">
+    <div class="top-tag">Memory 3 📸</div>
+    <h2>A Moment Frozen in Time 🕰️</h2>
+    <p class="soft-line">Yeh photo dekh kar yaad aya ki duniya me kitni achhi cheezein hain, aur tum unme se ek ho. 💖 Shayad isliye maine tumhe itna special mana.</p>
+    <img src="photos/C.jpeg" class="photo-single" alt="Photo C">
+    <button class="btn" onclick="nextScreen(6)">Next Surprise 🎁</button>
+  </div>
+</section>
+
+<!-- SCREEN 6: Photo D -->
+<section class="screen" id="screen6">
+  <div class="card">
+    <div class="top-tag">Memory 4 📸</div>
+    <h2>The Way You Look 🌹</h2>
+    <p class="soft-line">Kabhi kabhi tumhe dekh ke lagta hai, kaise itna perfect ek insaan ho sakta hai? Tumhari har ada, tumhara har expression... sab kuch real hai. ✨</p>
+    <img src="photos/D.jpeg" class="photo-single" alt="Photo D">
+    <button class="btn" onclick="nextScreen(7)">Next Surprise 🎁</button>
+  </div>
+</section>
+
+<!-- SCREEN 7: Photo E -->
+<section class="screen" id="screen7">
+  <div class="card">
+    <div class="top-tag">Memory 5 📸</div>
+    <h2>My Favorite View 🌟</h2>
+    <p class="soft-line">Log to kehte hain khushi nahi milti, par tumse milti hai. Tumhari presence bas itni comforting hai ki saare stress gayab ho jati hai. 🌈</p>
+    <img src="photos/E.jpeg" class="photo-single" alt="Photo E">
+    <button class="btn" onclick="nextScreen(8)">Next Surprise 🎁</button>
+  </div>
+</section>
+
+<!-- SCREEN 8: Photo F -->
+<section class="screen" id="screen8">
+  <div class="card">
+    <div class="top-tag">Memory 6 📸</div>
+    <h2>Simple Yet Stunning 💖</h2>
+    <p class="soft-line">Tumhe koi special banane ki zaroorat nahi, tum khud se hi kafi ho. Tumhari simplicity hi tumhari sabse badi beauty hai. You shine even without trying. ✨</p>
+    <img src="photos/F.jpeg" class="photo-single" alt="Photo F">
+    <button class="btn" onclick="nextScreen(9)">Next Surprise 🎁</button>
+  </div>
+</section>
+
+<!-- SCREEN 9: Photo G -->
+<section class="screen" id="screen9">
+  <div class="card">
+    <div class="top-tag">Memory 7 📸</div>
+    <h2>Saved in My Heart Forever 💕</h2>
+    <p class="soft-line">Yeh photo to sirf ek file hai, lekin mere liye ye ek priceless memory hai. Har baar jab main ishe dekhta hoon, mujhe khushi feel hoti hai. 💖</p>
+    <img src="photos/G.jpeg" class="photo-single" alt="Photo G">
+    <button class="btn" onclick="nextVideoScreen(10, 'video1')">Let's Watch Videos 🎬</button>
+  </div>
+</section>
+
+<!-- SCREEN 10: Video 1 -->
+<section class="screen" id="screen10">
+  <div class="card">
+    <div class="top-tag">Video Memory 1 🎥</div>
+    <h2>Caught in the Moment 🎞️</h2>
+    <p class="soft-line">Yeh video dekh ke lagta hai ki time ruk gaya tha. Tumhari hansi, tumhari muskaan... sab kuch record kar ke rakhna chahta hoon main. Yeh lamhe kabhi nahi bhulenge. ❤️</p>
+    <div class="video-box">
+      <video id="video1" loop playsinline>
+        <source src="videos/V1.mp4" type="video/mp4">
+      </video>
+    </div>
+    <button class="btn" onclick="nextVideoScreen(11, 'video2')">Next Video ▶️</button>
+  </div>
+</section>
+
+<!-- SCREEN 11: Video 2 -->
+<section class="screen" id="screen11">
+  <div class="card">
+    <div class="top-tag">Video Memory 2 🎥</div>
+    <h2>Creating Memories Together 🎞️</h2>
+    <p class="soft-line">Har chhoti si baat tumhare saath special ban jati hai. Yeh wo pal hain jo humesha mere paas rahenge, chahe duniya kaise bhi badle. ✨</p>
+    <div class="video-box">
+      <video id="video2" loop playsinline>
+        <source src="videos/V2.mp4" type="video/mp4">
+      </video>
+    </div>
+    <button class="btn" onclick="nextVideoScreen(12, 'video3')">Next Video ▶️</button>
+  </div>
+</section>
+
+<!-- SCREEN 12: Video 3 -->
+<section class="screen" id="screen12">
+  <div class="card">
+    <div class="top-tag">Video Memory 3 🎥</div>
+    <h2>Happiness Overload ✨</h2>
+    <p class="soft-line">Kabhi kabhi videos me zyada life hoti hai. Dekho kaise humne maze kiye the, bina kisi duniya ki parwah kiye. Just pure joy! 😄</p>
+    <div class="video-box">
+      <video id="video3" loop playsinline>
+        <source src="videos/V3.mp4" type="video/mp4">
+      </video>
+    </div>
+    <button class="btn" onclick="nextVideoScreen(13, 'video4')">Next Video ▶️</button>
+  </div>
+</section>
+
+<!-- SCREEN 13: Video 4 -->
+<section class="screen" id="screen13">
+  <div class="card">
+    <div class="top-tag">Video Memory 4 🎥</div>
+    <h2>The Vibe We Share 🔥</h2>
+    <p class="soft-line">Tumhari energy dekhne layaq thi. Yeh memories mere liye ek treasure hain jo main hamesha apne paas rakhna chahta hoon. 💎</p>
+    <div class="video-box">
+      <video id="video4" loop playsinline>
+        <source src="videos/V4.mp4" type="video/mp4">
+      </video>
+    </div>
+    <button class="btn" onclick="nextVideoScreen(14, 'video5')">Next Video ▶️</button>
+  </div>
+</section>
+
+<!-- SCREEN 14: Video 5 -->
+<section class="screen" id="screen14">
+  <div class="card">
+    <div class="top-tag">Video Memory 5 🎥</div>
+    <h2>Ending on a High Note 🎶</h2>
+    <p class="soft-line">Aakhri video par aate aate dil me ek alag hi khushi hai. Thank you for these moments, thank you for being you. Ab aage kuch aur special hai! 🌹</p>
+    <div class="video-box">
+      <video id="video5" loop playsinline>
+        <source src="videos/V5.mp4" type="video/mp4">
+      </video>
+    </div>
+    <button class="btn" onclick="nextScreen(15)">Ready for Dance? 💃😂</button>
+  </div>
+</section>
+
+<!-- SCREEN 15: Dance Intro 1 -->
+<section class="screen" id="screen15">
+  <div class="card dance-intro-card">
+    <div class="top-tag" style="color: #ffd700;">🔥 DANCE TIME 🔥</div>
+    <div class="dance-intro-text">Ye first reel jo mere kehne par banai thi 💃🕺</div>
+    <p class="dance-subtitle">Yeh dekh ke guarantee hai hasi aa jayegi 😂<br>Ready ho jao dance ke liye!</p>
+    <button class="btn" onclick="nextVideoScreen(16, 'danceVideo1')" style="background: #ffd700; color: #333;">Hasi Ke Liye Play! 😜</button>
+  </div>
+</section>
+
+<!-- SCREEN 16: Dance Video 1 -->
+<section class="screen" id="screen16">
+  <div class="card">
+    <div class="top-tag">Dance Performance 1 💃</div>
+    <h2>My Favorite Dancer 🌟</h2>
+    <p class="soft-line">Tumhari har move me ek alag si sweetness hai. Yeh dekh ke mera din ban gaya! Tum kitni pyari lag rahi ho yahan... 💖</p>
+    <div class="video-box">
+      <video id="danceVideo1" playsinline>
+        <source src="videos/D1.mp4" type="video/mp4">
+      </video>
+    </div>
+    <button class="btn" onclick="nextScreen(17)">One More? 🌹</button>
+  </div>
+</section>
+
+<!-- SCREEN 17: Dance Intro 2 -->
+<section class="screen" id="screen17">
+  <div class="card dance-intro-card">
+    <div class="top-tag" style="color: #ffd700;">⚡ DOUBLE DOSE ⚡</div>
+    <div class="dance-intro-text">Tayyar ho jao 🕺✨</div>
+    <p class="dance-subtitle"> Apne purane aur "Cute" moments dekhne ke liye 😎<br>Cute performance ka time!</p>
+    <button class="btn" onclick="nextVideoScreen(18, 'danceVideo2')" style="background: #ffd700; color: #333;">Pro Moves Dekho! 🔥</button>
+  </div>
+</section>
+
+<!-- SCREEN 18: Dance Video 2 -->
+<section class="screen" id="screen18">
+  <div class="card">
+    <div class="top-tag">Dance Performance 2 💃</div>
+    <h2>Energy Level 100! 🔥</h2>
+    <p class="soft-line">Aur yeh... performance ka doosra hissa! Kaise tumne apni cuteness aur dance skills dono mix kar diye. Bilkull perfect! ❤️</p>
+    <div class="video-box">
+      <video id="danceVideo2" playsinline>
+        <source src="videos/D2.mp4" type="video/mp4">
+      </video>
+    </div>
+    <button class="btn" onclick="nextScreen(19, true)">Final Surprise 🎁</button>
+  </div>
+</section>
+
+<!-- SCREEN 19: Final Words -->
+<section class="screen" id="screen19">
+  <div class="card">
+    <div class="top-tag">Final words 💌</div>
+    <h1>For the most beautiful smile 💖</h1>
+    <p>Tum un logon me se ho jo bina zyada kuch kiye bhi din ko better bana dete hain. 🌈</p>
+    <p>Happy Birthday once again. Stay lovely, stay magical, stay exactly the way you are. ✨🌹</p>
+    <button class="btn" onclick="nextScreen(20)">One Last Thing... 🔚</button>
+  </div>
+</section>
+
+<!-- SCREEN 20: Heart Message -->
+<section class="screen" id="screen20">
+  <div class="card final-card">
+    <div class="top-tag">From the heart ❤️</div>
+    <h1 style="color: #ffda79; text-shadow: 0 0 10px rgba(255,218,121,0.5);">You mean the world to me ❤️</h1>
+    <p style="font-style: italic; font-size: 1.1rem; color: #fff;">
+      Pata hai? Duniya mein log toh bohot milte hain, par koi aisa jo bina kahe sab samajh le aur har udas pal ko khushi mein badal de... woh sirf tum ho. 🥺
+    </p>
+    <p style="margin-top: 15px;">
+      Meri life ka sabse khoobsurat hissa tumhari presence hai. Main chahta hoon ki tumhari life ka har din isi surprise ki tarah haseen ho, har subah tumhare chehre par wahi pyari si smile ho jo mujhe sukoon deti hai. ✨
+    </p>
+    <p style="font-weight: bold; color: #ffe4ef; margin-top: 10px;">
+      Tum sirf ek 'friend' ya 'person' nahi ho... tum ek ehsaas ho jo mere dil ke sabse kareeb hai. Hamesha aise hi rehna. 💖
+    </p>
+    <h2 style="margin-top: 20px; font-size: 1.8rem; animation: fadeIn 2s infinite alternate;">Forever & Always ✨</h2>
+    <button class="btn" onclick="nextScreen(21)" style="margin-top: 25px; background: #ff4d6d; color: white;">One More Surprise 💖</button>
+  </div>
+</section>
+
+<!-- SCREEN 21: Final Heart Screen -->
+<section class="screen" id="screen21">
+  <div class="card heart-final-card">
+    <div class="heart-content">
+      <div class="top-tag" style="color: #ff4d6d;">Final Surprise 🎉</div>
+      <div class="final-heart-text">Happy Birthday Buddy! 💖</div>
+      <div class="forever-text">Always Forever With Me ♾️</div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+const screens = document.querySelectorAll('.screen');
+const bgMusic = document.getElementById('bgMusic');
+
+// Initial Load
+window.onload = () => {
+  bgMusic.volume = 0;
+  bgMusic.muted = true; 
+  bgMusic.play().catch(() => {});
+};
+
+// --- CONFETTI FUNCTION ---
+function fireConfetti() {
+    var duration = 15 * 1000;
+    var animationEnd = Date.now() + duration;
+    var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+    function randomInRange(min, max) {
+        return Math.random() * (max - min) + min;
+    }
+
+    var interval = setInterval(function() {
+        var timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+            return clearInterval(interval);
+        }
+        var particleCount = 50 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+    }, 250);
+}
+
+// --- SCREEN CHANGE LOGIC ---
+function nextScreen(num, startMusic=false){
+  document.querySelectorAll('video').forEach(v => v.pause());
+  
+  // Remove all body classes first
+  document.body.classList.remove('body-dance', 'body-final');
+
+  // Add dynamic backgrounds
+  if(num >= 15 && num <= 18) {
+      document.body.classList.add('body-dance');
+  } else if (num >= 19) {
+      document.body.classList.add('body-final');
+      if(num === 21) {
+          fireConfetti();
+      }
+  }
+
+  screens.forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen'+num).classList.add('active');
+  
+  // FIX: Unmute and play music on first interaction
+  if(startMusic){ 
+    bgMusic.muted = false; // Unmute
+    bgMusic.volume = 0.30; 
+    bgMusic.play().catch(()=>{}); 
+  }
+
+  if(num === 20) {
+      bgMusic.volume = 0.20;
+  } else if(num === 21) {
+      bgMusic.volume = 0.15;
+  }
+}
+
+function nextVideoScreen(screenNum, videoId){
+  document.querySelectorAll('video').forEach(v => v.pause());
+  
+  nextScreen(screenNum);
+  const vid = document.getElementById(videoId);
+  
+  if(vid){ 
+    vid.play().catch(e=>console.log("Video error:", e)); 
+    
+    if(videoId === 'danceVideo1' || videoId === 'danceVideo2'){
+      bgMusic.pause();
+      vid.onended = () => {
+        bgMusic.play().catch(()=>{});
+      };
+    } else {
+      if(bgMusic.paused) bgMusic.play();
+      bgMusic.volume = 0.08; 
+    }
+  }
+}
+
+// Floating hearts, roses, sparks
+for(let i=0;i<25;i++){const h=document.createElement('div');h.classList.add('heart');h.innerHTML='❤';h.style.left=Math.random()*100+'vw';h.style.animationDuration=(5+Math.random()*5)+'s';h.style.fontSize=(16+Math.random()*18)+'px';document.body.appendChild(h);}
+for(let i=0;i<20;i++){const r=document.createElement('div');r.classList.add('rose');r.innerHTML='🌹';r.style.left=Math.random()*100+'vw';r.style.animationDuration=(6+Math.random()*5)+'s';r.style.fontSize=(18+Math.random()*14)+'px';document.body.appendChild(r);}
+for(let i=0;i<15;i++){const s=document.createElement('div');s.classList.add('spark');s.innerHTML='✦';s.style.left=Math.random()*100+'vw';s.style.animationDuration=(4+Math.random()*5)+'s';s.style.fontSize=(14+Math.random()*12)+'px';document.body.appendChild(s);}
+</script>
+
+</body>
+</html>
